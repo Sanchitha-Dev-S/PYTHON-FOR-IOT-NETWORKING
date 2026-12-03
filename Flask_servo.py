@@ -1,8 +1,28 @@
-from flask import Flask
+from flask import Flask,render_template_string
 import requests
 
 app = Flask(__name__)
-@app.route("/api/data",method = ["post"])
+@app.route("/api/data",method = ["post",""])
+
+def calcu():
+    html="""<form method = "POST" action="/calculate">
+             first number:
+             <input type"number" name="first" required<br>
+             operator:
+             <select name="operater">
+             <option value = "+">+</option>
+             <option value = "-">+</option>
+             <option value = "/">+</option>
+             <option value = "^">+</option>
+             </select>
+             second number:
+              <input type"number" name="first" required
+             </form>"""
+
+def value():
+    first = float(request.form.get('first'))
+    operater = float(request.form.get('operater'))
+    third = float(request.form.get('third'))
 def file():
     global latest_data
     payload = request.get_json(silent=True) or {}
