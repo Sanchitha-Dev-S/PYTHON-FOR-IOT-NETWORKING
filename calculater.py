@@ -15,7 +15,8 @@ elif char == '/':
 elif char == '^':
     data = num1 ** num2 
 
+string = str(data)
 cilent = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
 cilent.connect(("127.0.0.1",5003))
-val = json.dumps(data.encode())
-cilent.sendall(val)
+info = string.encode()
+cilent.sendall(info)
