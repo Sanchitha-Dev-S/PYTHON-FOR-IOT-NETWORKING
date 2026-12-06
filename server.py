@@ -19,13 +19,20 @@ while True:
         text = data.decode("utf-8", errors="ignore").strip()
         parsed = json.loads(text)
 
-        if name[1] == 6000:
-          requests.post(WEB, json=parsed)
-          
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as w:
+            w.settimeout(3)
+            w.connect(("127.0.0.1", 5004))
+            w.sendall(json.dumps(parsed).encode("utf-8"))
+            result = w.recv(1024).decode("utf-8", errors="ignore")
 
-        elif name[1] == 7000:
-          value.sendall(json.dumps(parsed).encode())
+        try:
+            requests.post(WEB, json={"expression": parsed, "result": result}, timeout=2)
+        except Exception as req_err:
+            print("POST warning:", req_err)
+
+        value.sendall(result.encode("utf-8"))
     except Exception as e:
-      print("Error:", e)
+        print("Error:", e)
+        value.sendall(f"Error: {e}".encode("utf-8"))
     finally:
-     value.close()
+        value.close()

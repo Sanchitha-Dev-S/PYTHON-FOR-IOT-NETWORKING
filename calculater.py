@@ -2,31 +2,44 @@ import socket
 import json
 
 
-client = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
-client.bind(("127.0.0.1", 60000))
-client.connect(("127.0.0.1",5003))
+server = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
+server.bind(("127.0.0.1", 5004))
+server.listen(5)
 
 while True:
- addr,name = client.accept()
- v1= addr.recv(1024)
- if not v1:
-    break
- v2=v1.decode()
- v3=json.loads(v2)
+    addr, name = server.accept()
+    try:
+        v1 = addr.recv(1024)
+        if not v1:
+            continue
 
-num1,char,num2 = v3
-if char == '+':
-    data = num1 + num2
-elif char == '-':
-    data = num1 - num2 
-elif char == '*':
-    data = num1 * num2 
-elif char == '/':
-    data = num1 / num2 
-elif char == '^':
-    data = num1 ** num2 
+        v2 = v1.decode("utf-8")
+        v3 = json.loads(v2)
 
+        num1, char, num2 = v3
+        num1 = float(num1)
+        num2 = float(num2)
 
-string = str(data)
-info = string.encode()
-client.sendall(info)
+        if char == "+":
+            data = num1 + num2
+        elif char == "-":
+            data = num1 - num2
+        elif char == "*":
+            data = num1 * num2
+        elif char == "/":
+            if num2 == 0:
+                raise ZeroDivisionError("Cannot divide by zero")
+            data = num1 / num2
+        elif char == "^":
+            data = num1 ** num2
+        else:
+            raise ValueError(f"Unsupported operator: {char}")
+
+        string = str(data)
+        info = string.encode("utf-8")
+        addr.sendall(info)
+    except Exception as e:
+        err = f"Error: {e}".encode("utf-8")
+        addr.sendall(err)
+    finally:
+        addr.close()
