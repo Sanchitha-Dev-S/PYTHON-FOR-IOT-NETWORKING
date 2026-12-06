@@ -32,7 +32,7 @@ def calcu():
              <option value = "^">^</option>
              </select>
              second number:
-              <input type"number" name="first" required>
+              <input type"number" name="third" required>
              </form>"""
     return render_template_string(html)
 def value():
